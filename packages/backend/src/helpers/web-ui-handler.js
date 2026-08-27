@@ -20,6 +20,10 @@ const CONTENT_TYPES = {
   '.otf': 'font/otf',
 };
 
+// A short freshness window lets quick repeat visits skip the HTML
+// revalidation round trip while still picking up new deployments fast.
+const HTML_CACHE_CONTROL = 'public, max-age=60';
+
 const pickEncoding = (req) => {
   const accepted = (req.headers['accept-encoding'] || '').toLowerCase();
   if (/\bbr\b/.test(accepted)) return { encoding: 'br', extension: '.br' };
@@ -48,6 +52,10 @@ const servePrecompressed = (webBuildPath) => (req, res, next) => {
   res.set('Content-Encoding', picked.encoding);
   res.set('Vary', 'Accept-Encoding');
 
+  if (contentType.startsWith('text/html')) {
+    res.set('Cache-Control', HTML_CACHE_CONTROL);
+  }
+
   return res.sendFile(compressedPath);
 };
 
@@ -66,6 +74,7 @@ const webUIHandler = async (app) => {
   app.get('*', (req, res) => {
     res.set('Content-Security-Policy', "frame-ancestors 'none';");
     res.set('X-Frame-Options', 'DENY');
+    res.set('Cache-Control', HTML_CACHE_CONTROL);
 
     const picked = pickEncoding(req);
 
