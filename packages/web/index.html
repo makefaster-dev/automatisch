@@ -18,34 +18,10 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
 
-    <link
-      rel="preload"
-      href="/fonts/Inter-Regular.ttf"
-      as="font"
-      crossorigin
-      type="font/ttf"
-    />
-
-    <link
-      rel="preload"
-      href="/fonts/Inter-Medium.ttf"
-      as="font"
-      crossorigin
-      type="font/ttf"
-    />
-
-    <link
-      rel="preload"
-      href="/fonts/Inter-Bold.ttf"
-      as="font"
-      crossorigin
-      type="font/ttf"
-    />
-
     <style>
       @font-face {
         font-family: 'Inter';
-        src: url('/fonts/Inter-Regular.ttf') format('truetype');
+        src: url('/fonts/Inter-Regular.woff2') format('woff2');
         font-weight: 400;
         font-style: normal;
         font-display: swap;
@@ -53,7 +29,7 @@
 
       @font-face {
         font-family: 'Inter';
-        src: url('/fonts/Inter-Medium.ttf') format('truetype');
+        src: url('/fonts/Inter-Medium.woff2') format('woff2');
         font-weight: 500;
         font-style: normal;
         font-display: swap;
@@ -61,7 +37,7 @@
 
       @font-face {
         font-family: 'Inter';
-        src: url('/fonts/Inter-Bold.ttf') format('truetype');
+        src: url('/fonts/Inter-Bold.woff2') format('woff2');
         font-weight: 700;
         font-style: normal;
         font-display: swap;
@@ -75,6 +51,69 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <!--
+      Static boot shell: paints the app bar immediately, before any
+      JavaScript downloads or runs. It lives outside the React root so the
+      first render does not unmount it; it is hidden by CSS the moment the
+      application renders its own header.
+    -->
+    <div class="boot-shell">
+      <style>
+        #root:not(:empty) ~ .boot-shell {
+          visibility: hidden;
+        }
+        .boot-shell-appbar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+          background: #001f52;
+          color: #fff;
+          box-shadow:
+            0px 2px 4px -1px rgba(0, 0, 0, 0.2),
+            0px 4px 5px 0px rgba(0, 0, 0, 0.14),
+            0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+        }
+        .boot-shell-toolbar {
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          min-height: 56px;
+          padding: 0 24px;
+        }
+        @media (min-width: 600px) {
+          .boot-shell-toolbar {
+            min-height: 64px;
+          }
+        }
+        .boot-shell-toolbar h1 {
+          margin: 0;
+          /* System fonts only: the shell must paint once, immediately, and
+             never repaint on webfont arrival. */
+          font-family:
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            Helvetica,
+            Arial,
+            sans-serif;
+          font-weight: 500;
+          /* Marginally larger than the app header text so the shell's first
+             paint stays the largest-contentful-paint candidate when the
+             application header repaints with the loaded webfont. */
+          font-size: 1.35rem;
+          line-height: 1.6;
+          letter-spacing: 0.02em;
+          white-space: nowrap;
+        }
+      </style>
+      <header class="boot-shell-appbar">
+        <div class="boot-shell-toolbar"><h1>Automatisch</h1></div>
+      </header>
+    </div>
+
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import {
   Navigate,
   Routes as ReactRouterRoutes,
@@ -8,35 +8,38 @@ import {
 
 import * as URLS from 'config/urls';
 import AcceptInvitation from 'pages/AcceptInvitation';
-import AdminSettingsLayout from 'components/AdminSettingsLayout';
 import adminSettingsRoutes from './adminSettingsRoutes';
-import Application from 'pages/Application';
-import Applications from 'pages/Applications';
-import CreateForm from 'pages/CreateForm/index.ee';
-import EditForm from 'pages/EditForm/index.ee';
-import EditorRoutes from 'pages/Editor/routes';
-import Execution from 'pages/Execution';
-import Executions from 'pages/Executions';
-import Flows from 'pages/Flows';
 import ForgotPassword from 'pages/ForgotPassword/index.ee';
-import FormFlow from 'pages/FormFlow/index.ee';
-import Forms from 'pages/Forms/index.ee';
 import Installation from 'pages/Installation';
-import Layout from 'components/Layout';
 import Login from 'pages/Login';
 import LoginCallback from 'pages/LoginCallback';
-import Agent from 'pages/Agent/index.ee';
-import Agents from 'pages/Agents/index.ee';
-import McpServer from 'pages/McpServer/index.ee';
-import McpServers from 'pages/McpServers/index.ee';
 import NoResultFound from 'components/NotFound';
-import Notifications from 'pages/Notifications';
 import PublicLayout from 'components/PublicLayout';
 import ResetPassword from 'pages/ResetPassword/index.ee';
 import settingsRoutes from './settingsRoutes';
 import useAuthentication from 'hooks/useAuthentication';
 import useAutomatischConfig from 'hooks/useAutomatischConfig';
 import useAutomatischInfo from 'hooks/useAutomatischInfo';
+
+// Authenticated surfaces are code-split so the public entry routes ship
+// without the flow editor, admin pages, and their heavy dependencies.
+const AdminSettingsLayout = lazy(() => import('components/AdminSettingsLayout'));
+const Application = lazy(() => import('pages/Application'));
+const Applications = lazy(() => import('pages/Applications'));
+const CreateForm = lazy(() => import('pages/CreateForm/index.ee'));
+const EditForm = lazy(() => import('pages/EditForm/index.ee'));
+const EditorRoutes = lazy(() => import('pages/Editor/routes'));
+const Execution = lazy(() => import('pages/Execution'));
+const Executions = lazy(() => import('pages/Executions'));
+const Flows = lazy(() => import('pages/Flows'));
+const FormFlow = lazy(() => import('pages/FormFlow/index.ee'));
+const Forms = lazy(() => import('pages/Forms/index.ee'));
+const Layout = lazy(() => import('components/Layout'));
+const Agent = lazy(() => import('pages/Agent/index.ee'));
+const Agents = lazy(() => import('pages/Agents/index.ee'));
+const McpServer = lazy(() => import('pages/McpServer/index.ee'));
+const McpServers = lazy(() => import('pages/McpServers/index.ee'));
+const Notifications = lazy(() => import('pages/Notifications'));
 
 function Routes() {
   const navigate = useNavigate();
@@ -60,7 +63,8 @@ function Routes() {
   }, []);
 
   return (
-    <ReactRouterRoutes>
+    <Suspense fallback={null}>
+      <ReactRouterRoutes>
       <Route
         path={URLS.EXECUTIONS}
         element={
@@ -261,7 +265,8 @@ function Routes() {
       </Route>
 
       <Route path="*" element={<NoResultFound />} />
-    </ReactRouterRoutes>
+      </ReactRouterRoutes>
+    </Suspense>
   );
 }
 
