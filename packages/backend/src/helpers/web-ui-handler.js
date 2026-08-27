@@ -24,6 +24,18 @@ const CONTENT_TYPES = {
 // revalidation round trip while still picking up new deployments fast.
 const HTML_CACHE_CONTROL = 'public, max-age=60';
 
+// Build outputs under /assets are content-hashed, so they can be cached
+// forever; font files are versioned by their family/weight file names and
+// get a long but finite lifetime.
+const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+const FONT_CACHE_CONTROL = 'public, max-age=2592000';
+
+const staticCacheControl = (reqPath) => {
+  if (reqPath.startsWith('/assets/')) return IMMUTABLE_CACHE_CONTROL;
+  if (reqPath.startsWith('/fonts/')) return FONT_CACHE_CONTROL;
+  return null;
+};
+
 const pickEncoding = (req) => {
   const accepted = (req.headers['accept-encoding'] || '').toLowerCase();
   if (/\bbr\b/.test(accepted)) return { encoding: 'br', extension: '.br' };
@@ -56,6 +68,11 @@ const servePrecompressed = (webBuildPath) => (req, res, next) => {
     res.set('Cache-Control', HTML_CACHE_CONTROL);
   }
 
+  const cacheControl = staticCacheControl(reqPath);
+  if (cacheControl) {
+    res.set('Cache-Control', cacheControl);
+  }
+
   return res.sendFile(compressedPath);
 };
 
@@ -69,7 +86,18 @@ const webUIHandler = async (app) => {
   const indexHtmlGzip = `${indexHtml}.gz`;
 
   app.use(servePrecompressed(webBuildPath));
-  app.use(express.static(webBuildPath));
+  app.use(
+    express.static(webBuildPath, {
+      setHeaders: (res, filePath) => {
+        const relativePath = `/${path.relative(webBuildPath, filePath)}`;
+        const cacheControl = staticCacheControl(relativePath);
+
+        if (cacheControl) {
+          res.set('Cache-Control', cacheControl);
+        }
+      },
+    })
+  );
 
   app.get('*', (req, res) => {
     res.set('Content-Security-Policy', "frame-ancestors 'none';");
