@@ -1,11 +1,19 @@
+import { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
 
-import SettingsLayout from 'components/SettingsLayout';
-import { PaddleProvider } from 'contexts/Paddle.ee';
-import ProfileSettings from 'pages/ProfileSettings';
-import BillingAndUsageSettings from 'pages/BillingAndUsageSettings/index.ee';
-import PlanUpgrade from 'pages/PlanUpgrade/index.ee';
 import * as URLS from 'config/urls';
+
+const SettingsLayout = lazy(() => import('components/SettingsLayout'));
+const PaddleProvider = lazy(() =>
+  import('contexts/Paddle.ee').then((module) => ({
+    default: module.PaddleProvider,
+  })),
+);
+const ProfileSettings = lazy(() => import('pages/ProfileSettings'));
+const BillingAndUsageSettings = lazy(() =>
+  import('pages/BillingAndUsageSettings/index.ee'),
+);
+const PlanUpgrade = lazy(() => import('pages/PlanUpgrade/index.ee'));
 
 export default (
   <>

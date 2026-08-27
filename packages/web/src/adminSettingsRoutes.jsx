@@ -1,23 +1,31 @@
+import { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
 import EnterpriseAdminGuard from 'components/EnterpriseAdminGuard/index.ee';
 import AdminGuard from 'components/AdminGuard';
 import * as URLS from 'config/urls';
-import AdminApiTokensPage from 'pages/AdminApiTokens/index.ee';
-import AdminApplication from 'pages/AdminApplication/index.ee';
-import AdminApplications from 'pages/AdminApplications/index.ee';
-import AdminCreateTemplate from 'pages/AdminCreateTemplate/index.ee';
-import AdminTemplates from 'pages/AdminTemplates/index.ee';
-import AdminUpdateTemplate from 'pages/AdminUpdateTemplate/index.ee';
-import AiConfig from 'pages/AiConfig/index.ee';
-import Authentication from 'pages/Authentication/index.ee';
-import CreateRole from 'pages/CreateRole/index.ee';
-import CreateUser from 'pages/CreateUser';
-import EditRole from 'pages/EditRole/index.ee';
-import EditUser from 'pages/EditUser';
-import Roles from 'pages/Roles/index.ee';
-import UserInterface from 'pages/UserInterface/index.ee';
-import Users from 'pages/Users';
+
+const AdminApiTokensPage = lazy(() => import('pages/AdminApiTokens/index.ee'));
+const AdminApplication = lazy(() => import('pages/AdminApplication/index.ee'));
+const AdminApplications = lazy(() =>
+  import('pages/AdminApplications/index.ee'),
+);
+const AdminCreateTemplate = lazy(() =>
+  import('pages/AdminCreateTemplate/index.ee'),
+);
+const AdminTemplates = lazy(() => import('pages/AdminTemplates/index.ee'));
+const AdminUpdateTemplate = lazy(() =>
+  import('pages/AdminUpdateTemplate/index.ee'),
+);
+const AiConfig = lazy(() => import('pages/AiConfig/index.ee'));
+const Authentication = lazy(() => import('pages/Authentication/index.ee'));
+const CreateRole = lazy(() => import('pages/CreateRole/index.ee'));
+const CreateUser = lazy(() => import('pages/CreateUser'));
+const EditRole = lazy(() => import('pages/EditRole/index.ee'));
+const EditUser = lazy(() => import('pages/EditUser'));
+const Roles = lazy(() => import('pages/Roles/index.ee'));
+const UserInterface = lazy(() => import('pages/UserInterface/index.ee'));
+const Users = lazy(() => import('pages/Users'));
 
 // TODO: consider introducing redirections to `/` as fallback
 export default (
